@@ -212,6 +212,8 @@ tuned for 512 MB. See the comments in `backend/Dockerfile`.
    - **Node.js Version** (Project Settings → Build and Deployment): 24.x
 3. Environment variable (see [Vercel variables](#vercel-frontend)):
    `VITE_API_BASE_URL = https://<your-service>.onrender.com` (no trailing slash).
+   The CSP in `frontend/vercel.json` only allows `https://seenotkeep-api.onrender.com`; if your
+   service URL is different, update `connect-src` there to the same origin before deploying.
 4. Deploy and note the production URL, e.g. `https://seenotkeep.vercel.app`.
 
 `frontend/vercel.json` rewrites every path (including `/s/:id` and `/links`) to `index.html` and
@@ -313,8 +315,11 @@ Over the rate limit: `429` with `Retry-After`.
 The frontend is served with a strict CSP (`frontend/vercel.json`): scripts and styles only from the
 app's own origin, no inline scripts, no plugins, images from the app and `blob:` only, and no
 framing (`frame-ancestors 'none'`). This matters because the viewer page holds the key in its URL:
-an injected script is the main way it could be stolen. `connect-src` allows `https:` so the API
-origin doesn't have to be hard-coded; you can tighten it to `'self' https://<your-service>.onrender.com`.
+an injected script is the main way it could be stolen. `connect-src` allows only the app itself
+and the API, `https://seenotkeep-api.onrender.com`, so even an injected script could not send data
+anywhere else. **If your Render service has a different URL, change `connect-src` in
+`frontend/vercel.json` to match `VITE_API_BASE_URL`**, or every API call will be blocked. (The e2e
+tests serve this same policy with only that origin swapped for their mock API.)
 
 ### Image metadata is removed before encryption
 Photos from phones usually carry EXIF metadata, which can include **GPS location**, the time the

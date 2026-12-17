@@ -5,9 +5,27 @@ import vercel from './vercel.json' with { type: 'json' };
 
 // `vite preview` (used by the e2e tests) serves the same security headers as production on
 // Vercel, so the tests run under the real Content-Security-Policy.
-const productionHeaders = Object.fromEntries(
+const productionHeaders: Record<string, string> = Object.fromEntries(
   vercel.headers.find((h) => h.source === '/(.*)')!.headers.map((h) => [h.key, h.value]),
 );
+
+/** The only API origin the production CSP lets the app connect to (connect-src). */
+const PRODUCTION_API_ORIGIN = 'https://seenotkeep-api.onrender.com';
+
+// The e2e tests talk to a mock API on another origin (E2E_API_ORIGIN). Swap just that origin in
+// connect-src; the rest of the policy is served exactly as in production.
+function previewHeaders(): Record<string, string> {
+  const testOrigin = process.env.E2E_API_ORIGIN;
+  if (!testOrigin) return productionHeaders;
+  const csp = productionHeaders['Content-Security-Policy'];
+  if (!csp.includes(`connect-src 'self' ${PRODUCTION_API_ORIGIN};`)) {
+    throw new Error('vercel.json connect-src no longer matches PRODUCTION_API_ORIGIN');
+  }
+  return {
+    ...productionHeaders,
+    'Content-Security-Policy': csp.replace(`connect-src 'self' ${PRODUCTION_API_ORIGIN};`, `connect-src 'self' ${testOrigin};`),
+  };
+}
 
 /**
  * Adds <link rel="preload"> for the self-hosted fonts used above the fold, with their hashed
@@ -41,7 +59,7 @@ export default defineConfig({
       ? { usePolling: true, interval: 300, ignored: ['**/e2e/.dist/**', '**/test-results/**', '**/playwright-report/**'] }
       : undefined,
   },
-  preview: { headers: productionHeaders },
+  preview: { headers: previewHeaders() },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
