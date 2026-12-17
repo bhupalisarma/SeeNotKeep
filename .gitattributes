@@ -1,0 +1,5 @@
+# Shell scripts must keep LF endings or they fail inside the Linux build container.
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
+mvnw.cmd text eol=crlf

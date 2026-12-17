@@ -1,0 +1,183 @@
+/* Link ready */
+.ready {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 56px;
+  row-gap: 40px;
+  align-items: start;
+}
+.ready__main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.ready__head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ready__head .h1 {
+  overflow-wrap: anywhere;
+}
+.mono-label--accent {
+  color: var(--accent);
+}
+.ready__side {
+  min-width: 0;
+  padding-top: 16px; /* room for the stamp overlapping the top edge */
+}
+.ready__side img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ready__again {
+  align-self: flex-start;
+}
+
+/* Link field: one bordered row, link | Copy | Share, separated by 1px dividers. */
+.linkfield {
+  display: flex;
+  align-items: stretch;
+  min-height: 52px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+.linkfield__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.linkfield__input:focus-visible {
+  outline-offset: -2px;
+}
+.linkfield .btn {
+  flex: none;
+  min-height: 0;
+  height: auto;
+  padding: 0 18px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  gap: 8px;
+}
+.linkfield .btn:hover {
+  background: var(--surface-2);
+}
+.linkfield .btn:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Icon Morph: stacked Copy and Check icons crossfade/scale. */
+.morph {
+  display: inline-grid;
+  width: 16px;
+  height: 16px;
+}
+.morph > * {
+  grid-area: 1 / 1;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.morph__b {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.copy-btn.is-copied .morph__a {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.copy-btn.is-copied .morph__b {
+  opacity: 1;
+  transform: none;
+  color: var(--accent);
+}
+
+/* Backup prompt: not a card, just a top rule. */
+.backup-prompt {
+  display: flex;
+  gap: 14px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+.backup-prompt__icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.backup-prompt__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.backup-prompt__title {
+  font-weight: 500;
+}
+
+/* Shared Layout Transition between Create and Link ready (View Transitions API). */
+::view-transition-group(doc-preview) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease-glide);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+@media (max-width: 640px) {
+  .ready {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 32px;
+  }
+  /* Link gets its own row; Copy link and Share (amber primary) side by side underneath. */
+  .linkfield {
+    flex-wrap: wrap;
+    border: 0;
+    background: transparent;
+    gap: 10px;
+    overflow: visible;
+  }
+  .linkfield__input {
+    flex: 1 0 100%;
+    min-height: 52px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+  .linkfield .btn {
+    flex: 1 1 0;
+    min-height: 52px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .linkfield .linkfield__share {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .linkfield .linkfield__share:hover {
+    background: #f7b23f;
+  }
+  .ready__again {
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
